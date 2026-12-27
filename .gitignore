@@ -1,0 +1,13 @@
+# Only track the files required for the public site.
+*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/assets/
+!/assets/IBMPlexMono-500.woff2
+!/assets/Manrope.woff2
+!/assets/favicon.svg
+!/assets/healthcare.webp
+!/assets/landing.css
+!/assets/landing.js
+!/assets/taipei.jpg
