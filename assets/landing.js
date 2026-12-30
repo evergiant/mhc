@@ -359,7 +359,7 @@ const copy = {
   "aTeam": "请简述专业背景、希望观摩的工作与可参与的时间，例如想了解日本健检团队如何分工和说明报告。EVER 可先洽询合适的交流对象。是否接待、研修内容及日期由院方确认，本页不受理课程报名。",
   "qBusiness": "日本医疗集团想在台湾发展，什么阶段可以洽谈？",
   "aBusiness": "有初步构想就可以洽谈。以健检中心为例，请先说明希望服务的客群、预计设点的地区，以及想由台湾伙伴承接的工作。EVER 会依需求寻找合适的医疗与运营团队，协调双方讨论可行的合作方式。",
-  "qPrivacy": "初次洽询需要提供病历或身分证件吗？",
+  "qPrivacy": "初次洽询需要提供病历或身份证件吗？",
   "aPrivacy": "先说明希望了解的服务、地区、时间与语言即可。请勿通过本页或洽询邮件传送病历、检查影像、证件或个人病情。若院方需要进一步资料，请依院方指定的方式提供。",
   "main": "连接全球医疗资源",
   "accent": "服务机构与个人",
@@ -794,7 +794,7 @@ const copy = {
   "kindPartner": "事業連携のご相談",
   "kindPrivate": "個人向け医療相談",
   "fName": "お名前",
-  "fContact": "連絡先（電話、メール、メッセージアプリのID）",
+  "fContact": "連絡先（電話・メール・メッセージID）",
   "fRegion": "お住まいの地域",
   "fNeed": "相談したい内容",
   "fMode": "ご希望の形式",
@@ -867,8 +867,8 @@ function updateDraft() {
   const t = copy[language.value];
   const mail = kind === 'private' ? privateDraft(t) : partnerDraft(t);
   draft.value = mail.body;
-  byId('mail').href = contactLink.href + '?subject=' + encodeURIComponent(mail.subject)
-    + '&body=' + encodeURIComponent(mail.body);
+  byId('mail').href = missingField() ? '#contact' : contactLink.href + '?subject='
+    + encodeURIComponent(mail.subject) + '&body=' + encodeURIComponent(mail.body);
   feedback.textContent = '';
   feedback.className = '';
 }
@@ -894,9 +894,13 @@ function setKind(value) {
   refreshForm();
 }
 
+function missingField() {
+  if (kind !== 'private') return null;
+  return [byId('name'),byId('reach')].find(el => !el.value.trim()) || (agree.checked ? null : agree);
+}
+
 function blocked() {
-  if (kind !== 'private') return false;
-  const missing = [byId('name'),byId('reach')].find(el => !el.value.trim()) || (agree.checked ? null : agree);
+  const missing = missingField();
   if (!missing) return false;
   feedback.textContent = copy[language.value].required;
   feedback.className = 'warn';
