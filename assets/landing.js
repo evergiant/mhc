@@ -837,6 +837,7 @@ let index = 0;
 let chosen = false;
 let copyRequest = 0;
 let kind = 'partner';
+const notes = {partner:'',private:''};
 
 const valueOf = el => el.tagName === 'SELECT' ? (el.selectedOptions[0] || {text:''}).text : el.value.trim();
 
@@ -887,8 +888,20 @@ function refreshForm() {
 }
 
 function setKind(value) {
+  notes[kind] = details.value;
   kind = value;
+  details.value = notes[kind];
   refreshForm();
+}
+
+function blocked() {
+  if (kind !== 'private') return false;
+  const missing = [byId('name'),byId('reach')].find(el => !el.value.trim()) || (agree.checked ? null : agree);
+  if (!missing) return false;
+  feedback.textContent = copy[language.value].required;
+  feedback.className = 'warn';
+  missing.focus();
+  return true;
 }
 
 function setCase(i) {
@@ -938,7 +951,7 @@ function setRole(value) {
 }
 topics.forEach((el,i) => el.addEventListener('click',()=>setCase(i)));
 topic.addEventListener('change',()=>setCase(Number(topic.value)));
-byId('projectLink').addEventListener('click',()=>{ kind = 'partner'; setCase(1); });
+byId('projectLink').addEventListener('click',()=>{ setKind('partner'); setCase(1); });
 byId('discuss').addEventListener('click',()=>setKind('partner'));
 document.querySelectorAll('[data-intent]').forEach(btn => {
   btn.addEventListener('click',()=>setRole(btn.dataset.intent));
@@ -952,15 +965,10 @@ details.addEventListener('input',updateDraft);
 personal.forEach(el => el.addEventListener('input',updateDraft));
 agree.addEventListener('change',updateDraft);
 byId('mail').addEventListener('click',e=>{
-  if (kind !== 'private') return;
-  const missing = [byId('name'),byId('reach')].find(el => !el.value.trim()) || (agree.checked ? null : agree);
-  if (!missing) return;
-  e.preventDefault();
-  feedback.textContent = copy[language.value].required;
-  feedback.className = 'warn';
-  missing.focus();
+  if (blocked()) e.preventDefault();
 });
 byId('copy').addEventListener('click',async()=>{
+  if (blocked()) return;
   const request = ++copyRequest;
   const t = copy[language.value];
   try {
